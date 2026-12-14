@@ -1,0 +1,32 @@
+{
+  "dataset": {
+    "n_samples": 45222,
+    "n_raw_features": 14,
+    "n_features_after_encoding": 104,
+    "n_classes": 2,
+    "positive_ratio": 0.2478439697492371,
+    "n_train": 36177,
+    "n_test": 9045
+  },
+  "hardware": {
+    "OS": "Windows-11-10.0.26300-SP0",
+    "CPU": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "Physical cores": 6,
+    "Logical cores": 12,
+    "RAM (GB)": 15.8,
+    "Python": "3.12.10",
+    "NumPy": "2.4.2",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "CodeCarbon": "3.3.3",
+    "psutil": "7.2.2"
+  },
+  "fractions": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "repeats": 5,
+  "target_window_s": 10.0
+}
