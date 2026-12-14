@@ -1,0 +1,12 @@
+# Veri seti ilk çalıştırmada OpenML'den indirilir
+data/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db

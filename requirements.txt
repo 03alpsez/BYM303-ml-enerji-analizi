@@ -3,4 +3,5 @@ pandas
 scikit-learn>=1.2
 codecarbon
 psutil
+threadpoolctl
 matplotlib
