@@ -35,6 +35,7 @@ from typing import Dict, List, Tuple
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -426,8 +427,23 @@ def export_tables(
     (tables_dir / "ieee_tables_tr.tex").write_text("\n".join(tex_lines), encoding="utf-8")
 
 
+def _tr(text: str) -> str:
+    """Sayısal metinde ondalık ayırıcıyı Türkçe biçime (virgül) çevirir."""
+    return text.replace(".", ",")
+
+
+def _apply_decimal_comma(fig: plt.Figure) -> None:
+    """Doğrusal eksenlerdeki otomatik tik etiketlerinde ondalık virgül kullanır."""
+    fmt = mticker.FuncFormatter(lambda v, _p: _tr(f"{v:g}"))
+    for ax in fig.axes:
+        for axis, scale in ((ax.xaxis, ax.get_xscale()), (ax.yaxis, ax.get_yscale())):
+            if scale == "linear" and isinstance(axis.get_major_formatter(), mticker.ScalarFormatter):
+                axis.set_major_formatter(fmt)
+
+
 def _save_fig(fig: plt.Figure, figures_dir: Path, stem: str) -> None:
     """Figürü hem 300 DPI PNG hem de vektörel PDF olarak kaydeder."""
+    _apply_decimal_comma(fig)
     figures_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(figures_dir / f"{stem}.png", dpi=300, bbox_inches="tight")
     fig.savefig(figures_dir / f"{stem}.pdf", bbox_inches="tight")
@@ -760,7 +776,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
             fmt="none", ecolor="#222222", elinewidth=1.1, capsize=3, zorder=6,
         )
         dx, dy, ha = offsets_a.get(m, (8, 8, "left"))
-        label_txt = f"{m}\n({e_fit[i]:.2f} J | {ram_fit[i]:.1f} MB RAM)"
+        label_txt = f"{m}\n(" + _tr(f"{e_fit[i]:.2f}") + " J | " + _tr(f"{ram_fit[i]:.1f}") + " MB RAM)"
         ax1.annotate(
             label_txt,
             xy=(e_fit[i], f1_m[i]),
@@ -824,8 +840,8 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
             fmt="none", ecolor="#222222", elinewidth=1.1, capsize=3, zorder=6,
         )
         dx, dy, ha = offsets_b.get(m, (8, 8, "left"))
-        ms_txt = f"{msize[i]:.3f} MB" if msize[i] < 0.05 else f"{msize[i]:.2f} MB"
-        label_txt = f"{m}\n({e_pred[i]:.3g} J | {ms_txt} model)"
+        ms_txt = _tr(f"{msize[i]:.3f}") + " MB" if msize[i] < 0.05 else _tr(f"{msize[i]:.2f}") + " MB"
+        label_txt = f"{m}\n(" + _tr(f"{e_pred[i]:.3g}") + f" J | {ms_txt} model)"
         ax2.annotate(
             label_txt,
             xy=(e_pred[i], f1_m[i]),
@@ -891,7 +907,7 @@ def plot_rf_vs_dt_and_power(df: pd.DataFrame, summary_df: pd.DataFrame, figures_
             for bar in bars:
                 h = bar.get_height()
                 ax1.annotate(
-                    f"{h:.1f}x",
+                    _tr(f"{h:.1f}") + "x",
                     xy=(bar.get_x() + bar.get_width() / 2, h),
                     xytext=(0, 3),
                     textcoords="offset points",
@@ -929,7 +945,7 @@ def plot_rf_vs_dt_and_power(df: pd.DataFrame, summary_df: pd.DataFrame, figures_
     ax2.plot(
         t_grid, mean_power * t_grid,
         color="#222222", linestyle="--", linewidth=1.3,
-        label=f"$E = P_{{\\mathrm{{ort}}}} \\cdot T$ ($P_{{\\mathrm{{ort}}}} \\approx {mean_power:.1f}$ W, $R^2={reg.rvalue**2:.4f}$)",
+        label=f"$E = P_{{\\mathrm{{ort}}}} \\cdot T$ ($P_{{\\mathrm{{ort}}}} \\approx {f'{mean_power:.1f}'.replace('.', '{,}')}$ W, $R^2={f'{reg.rvalue**2:.4f}'.replace('.', '{,}')}$)",
     )
     ax2.set_xscale("log")
     ax2.set_yscale("log")

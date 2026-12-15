@@ -21,7 +21,7 @@
 
 \title{Klasik Makine Öğrenmesi Algoritmalarının Zaman, Bellek ve Enerji Maliyetlerinin Deneysel Analizi: Adult Veri Seti Üzerinde Ölçeklenme Çalışması}
 
-\author{\IEEEauthorblockN{Azat Muhammed Anşin\IEEEauthorrefmark{1},
+\author{\IEEEauthorblockN{Muhammet Azat Anşin\IEEEauthorrefmark{1},
 Alperen Sezer\IEEEauthorrefmark{1},
 Salih Gökdere\IEEEauthorrefmark{1},
 Halil Nebi Kösebey\IEEEauthorrefmark{1} ve
@@ -192,10 +192,10 @@ Tahmin CPU enerjisi (J) & $\mathbf{0{,}015 \pm 0{,}0002}$ & $61{,}84 \pm 0{,}286
 \midrule
 Eğitim tepe RAM (MB) & $\mathbf{1{,}38 \pm 0{,}028}$ & $1{,}91 \pm 0{,}037$ & $274{,}5 \pm 1{,}08$ & $4{,}65 \pm 0{,}017$ & $143{,}1 \pm 0{,}476$ \\
 Tahmin tepe RAM (MB) & $0{,}357 \pm 0{,}017$ & $5{,}06 \pm 0{,}025$ & $7{,}84 \pm 0{,}037$ & $\mathbf{0{,}107 \pm 0{,}0035}$ & $0{,}469 \pm 0{,}091$ \\
-Model boyutu (MB) & $\mathbf{0{,}0011}$ & $14{,}63$ & $10{,}14$ & $1{,}14$ & $136{,}1$ \\
+Model boyutu (MB) & $\mathbf{0{,}0011 \pm 0{,}0000}$ & $14{,}63 \pm 0{,}0000$ & $10{,}14 \pm 0{,}0000$ & $1{,}14 \pm 0{,}0021$ & $136{,}1 \pm 0{,}046$ \\
 \midrule
 F1 & $0{,}6587 \pm 0{,}0000$ & $0{,}6397 \pm 0{,}0000$ & $\mathbf{0{,}6645 \pm 0{,}0000}$ & $0{,}6199 \pm 0{,}0027$ & $\mathbf{0{,}6645 \pm 0{,}0039}$ \\
-ROC-AUC & $\mathbf{0{,}9047}$ & $0{,}8831$ & $0{,}8972$ & $0{,}7495$ & $0{,}8993$ \\
+ROC-AUC & $\mathbf{0{,}9047 \pm 0{,}0000}$ & $0{,}8831 \pm 0{,}0000$ & $0{,}8972 \pm 0{,}0000$ & $0{,}7495 \pm 0{,}0021$ & $0{,}8993 \pm 0{,}0006$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -217,7 +217,7 @@ SVM teorik $\Ob(n^2 d)$--$\Ob(n^3)$ eğitim karmaşıklığını $\hat{\alpha}=2
 Tek iş parçacıklı yükte model bazında ortalama CPU gücü 25,8--33,9~W aralığında kalmış (tüm ölçümlerin ortalaması $\approx 30{,}4$~W) ve enerji üsleri süre üslerini yakından izlemiştir ($E \approx \bar{P}\,t$, $R^2=0{,}9992$). Tepe RAM ve model boyutu (Şekil~\ref{fig:zaman}e--g) ise modeller arasında belirgin yapısal farklar göstermektedir:
 \begin{itemize}
 \item \textbf{LR}, 1,1~KB model boyutu, 1,38~MB eğitim tepe RAM'i ve toplam 5,46~J CPU enerjisiyle en tutumlu modeldir.
-\item \textbf{KNN}, eğitimde 0,094~J harcamasına karşın tüm eğitim matrisini sakladığı için 14,63~MB model boyutuna ulaşmakta ve her 9.045 örneklik tahmin geçişinde 61,84~J tüketmektedir; yaklaşık 16.400 tahminden sonra KNN'in kümülatif enerjisi RF'nin toplam eğitim ve tahmin enerjisini aşmaktadır.
+\item \textbf{KNN}, eğitimde 0,094~J harcamasına karşın tüm eğitim matrisini sakladığı için 14,63~MB model boyutuna ulaşmakta ve her 9.045 örneklik tahmin geçişinde 61,84~J tüketmektedir; yaklaşık 17.100 tahminden sonra KNN'in kümülatif enerjisi, aynı sayıda tahmin yapan RF'ninkini aşmaktadır.
 \item \textbf{SVM}, 274,5~MB ile en yüksek eğitim tepe RAM'ini, 7,84~MB ile en yüksek tahmin tepe RAM'ini ve 1.858,9~J ile en yüksek toplam CPU enerjisini tüketmiştir.
 \item \textbf{RF}, toplam 112,2~J ile SVM'ye göre toplamda $16{,}6\times$, tahminde $59{,}6\times$ daha az enerji harcamış; ancak 100 budanmamış ağaç için en büyük model boyutunu (136,1~MB; DT'nin $119{,}4$ katı) ve 143,1~MB eğitim tepe RAM'ini gerektirmiştir.
 \end{itemize}
@@ -244,7 +244,7 @@ SVM'nin eğitim belleği küçük verilerde hızla artarken (\%10'da 26,0~MB, \%
 Verinin \%10'undan \%100'üne geçildiğinde SVM'nin F1 değeri yalnızca 0,021 artarken eğitim enerjisi 181 kat yükselmiş; LR ise verinin \%10'uyla tam verideki F1'in 0,006 yakınına ulaşmıştır. Tablo biçimli verilerde daha fazla veri ve daha karmaşık modelin getirisi maliyetine göre hızla azalmakta, bu da aynı görevin çok farklı enerji maliyetleriyle çözülebildiğini gösteren Penev ve arkadaşlarının~\cite{penev2024} bulgusuyla örtüşmektedir. Öte yandan KNN'de maliyetin neredeyse tamamı çıkarımdan gelmekte, SVM'de tek bir test geçişi (334~J) bile diğer modellerin toplam enerjisini aşmaktadır; model seçimi beklenen sorgu hacmine göre yapılmalıdır.
 
 \subsubsection{Sınırlılıklar}
-Enerji, RAPL ile işlemci paketi düzeyinde ölçüldüğünden arka plan etkinliğini de içerir ve harici bir güç ölçerle doğrulanmamıştır. Ortalama güç 26--34~W aralığında kaldığından enerji farkları büyük ölçüde süre farklarını yansıtmakla birlikte, güç iş yüküne göre farklılaşmıştır (KNN tahmininde 33,9~W, RF tahmininde 25,8~W). Deneyler tek veri seti ve tek donanımda, yaklaşık bir saatlik oturumda sabit sırayla yürütüldüğünden SVM koşumlarının yol açtığı ısınma sonraki ölçümleri sınırlı ölçüde etkilemiş olabilir. Ayrıca çok çekirdekte paralelleşen RF'nin duvar saati süresi gerçek ortamlarda düşebilir; toplam enerji ise yaklaşık aynı kalır.
+Enerji, RAPL ile işlemci paketi düzeyinde ölçüldüğünden arka plan etkinliğini de içerir ve harici bir güç ölçerle doğrulanmamıştır. Ortalama güç 26--34~W aralığında kaldığından enerji farkları büyük ölçüde süre farklarını yansıtmakla birlikte, güç iş yüküne göre farklılaşmıştır (KNN tahmininde 33,9~W, RF tahmininde 25,8~W). Deneyler tek veri seti ve tek donanımda, yaklaşık bir saatlik oturumda sabit sırayla yürütüldüğünden SVM koşumlarının yol açtığı ısınma sonraki ölçümleri sınırlı ölçüde etkilemiş olabilir. Ayrıca çok çekirdekte paralelleşen RF'nin duvar saati süresi gerçek ortamlarda düşebilir; toplam enerjinin nasıl değişeceği ise bu çalışmada ölçülmemiştir.
 
 % =====================================================================
 \section{SONUÇ VE GELECEK ÇALIŞMALAR}

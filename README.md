@@ -61,7 +61,7 @@ python analyze.py                                   # results/ -> analysis_outpu
 
 | Öğrenci No | Ad Soyad |
 |---|---|
-| 240601020 | Muhammed Azat Anşin |
+| 240601020 | Muhammet Azat Anşin |
 | 240601026 | Alperen Sezer |
 | 240601028 | Salih Gökdere |
 | 240601059 | Halil Nebi Kösebey |
