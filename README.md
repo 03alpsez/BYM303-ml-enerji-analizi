@@ -1,20 +1,20 @@
 # BYM303 – AI Algoritmalarında Zaman, Bellek, Enerji ve Performans Analizi
 
-> 🚧 **Durum: devam ediyor.** Ölçüm altyapısı ve 5 modelin deney sonuçları yüklendi; analiz ve rapor henüz repoda yok.
-
 Beş klasik makine öğrenmesi modelinin (LR, KNN, SVM, DT, RF) eğitim ve tahmin aşamalarında harcadığı **süre, bellek ve enerjiyi**, sınıflandırma başarısıyla birlikte, farklı eğitim verisi boyutlarında karşılaştıran bir deney çalışması.
 
-*A benchmark of five scikit-learn classifiers on the Adult dataset, measuring training/inference time, peak memory and CPU energy (CodeCarbon) alongside accuracy, F1 and ROC-AUC.*
+*A benchmark of five scikit-learn classifiers on the Adult dataset, measuring training/inference time, peak memory and CPU energy (CodeCarbon, RAPL) alongside accuracy, F1 and ROC-AUC.*
 
 Konu: **Machine Learning** · Veri: **Adult (OpenML id=1590)** · Modeller: LR, KNN, SVM, DT, RF
 
-## Şu ana kadar yapılanlar
+BYM303 Algoritma Analizi, İstanbul Sağlık ve Teknoloji Üniversitesi, 2026–2027 Güz.
+
+## Durum
 
 - [x] Ortak ölçüm altyapısı (`measure.py`)
 - [x] Deney betiği ve model ayarları (`run_experiments.py`)
 - [x] 5 modelin tam koşum sonuçları: 4 veri oranı × 5 tekrar (`results/`)
-- [ ] Sonuçların analizi ve grafikler
-- [ ] Rapor
+- [x] Sonuçların analizi, tablolar ve grafikler (`analyze.py`, `analysis_output/`)
+- [x] Rapor (IEEE konferans formatı, LaTeX kaynağı `rapor/`)
 
 ## Kurulum
 
@@ -28,29 +28,41 @@ pip install -r requirements.txt
 
 ## Dosyalar
 
-| Dosya | Ne yapar |
+| Dosya / klasör | Ne yapar |
 |---|---|
 | `measure.py` | Ortak ölçüm altyapısı (veri, ön işleme, süre/bellek/enerji ölçümü) |
 | `run_experiments.py` | Modeller ve deney çalıştırma. Hiperparametreler sadece `MODELS` sözlüğünde |
 | `results/results_<MODEL>.csv` | Her satır: model × veri oranı × tekrar |
-| `results/setup.json` | Veri seti bilgisi + donanım/kütüphane sürümleri (rapordaki Deney Ortamı tablosu) |
+| `results/setup.json` | Veri seti bilgisi + donanım/kütüphane sürümleri |
+| `analyze.py` | İstatistikler (ortalama ± std, %95 GA), ölçeklenme üsleri, tablolar ve grafikler |
+| `analysis_output/` | `analyze.py` çıktıları: `tables/` ve `figures/` |
+| `rapor/` | Raporun LaTeX kaynağı (XeLaTeX ile derlenir) |
 
 ## Kullanım
 
 ```bash
-python run_experiments.py --quick --models LR KNN   # kendi modelini dene (~1-2 dk)
-python run_experiments.py --models SVM DT           # kendi modellerinin tam koşumu
-python run_experiments.py                           # FİNAL: tüm modeller (tek bilgisayarda!)
+python run_experiments.py --quick --models LR KNN   # hızlı deneme (~1-2 dk)
+python run_experiments.py                           # tam koşum: tüm modeller (tek bilgisayarda)
 python run_experiments.py --synthetic --quick       # internet yoksa sentetik veriyle test
+python analyze.py                                   # results/ -> analysis_output/
 ```
 
 ## Ölçüm yöntemi
 
 - **Veri:** %80/%20 stratified train/test, seed=42. Test seti sabit; eğitim seti %10, %25, %50, %100 oranlarında alt-örneklenir.
-- **Ön işleme:** Sayısal özelliklere StandardScaler, kategoriklere One-Hot; sadece eğitim setine fit edilir.
-- **Tekrar:** Her oran için 5 tekrar (seed 42–46) → mean ± std.
+- **Ön işleme:** Sayısal özelliklere StandardScaler, kategoriklere One-Hot (104 özellik); sadece eğitim setine fit edilir.
+- **Tekrar:** Her oran için 5 tekrar (seed 42–46) → ortalama ± std ve t dağılımına dayalı %95 güven aralığı.
 - **Süre:** `time.perf_counter`. Önce 1 ısınma/pilot koşumu yapılır.
-- **Enerji:** CodeCarbon `OfflineEmissionsTracker` (Türkiye). Kısa işlemler ~10 s'lik toplu pencerede tekrarlanır, toplam süre ve enerji tekrar sayısına bölünür (Akpınar et al., 2026 ile aynı yaklaşım). **Ana metrik `cpu_energy_J`**; `energy_J` GPU/RAM tahminini de içerir.
-- **Bellek:** Her fit/predict için temiz bir alt süreçte peak bellek artışı (psutil + işletim sisteminin peak sayacı). Böylece C/C++ tarafındaki tahsisler (libsvm, ağaç yapıları) da ölçülür ve süre/enerji ölçümü etkilenmez.
+- **Enerji:** CodeCarbon 3.3.3 `OfflineEmissionsTracker` ("machine" modu). Windows 11'de CPU enerjisi Energy Meter Interface üzerinden **RAPL sayaçlarından ölçülür** (`codecarbon.core.windows_emi.is_emi_available()` → `True`). Kısa işlemler ~10 s'lik toplu pencerede tekrarlanır, toplam süre ve enerji tekrar sayısına bölünür (Akpınar et al., 2026 ile aynı yaklaşım). **Ana metrik `cpu_energy_J`**; `energy_J` GPU ve RAM tahminini de içerir.
+- **Bellek:** Her fit/predict için temiz bir alt süreçte tepe bellek artışı (psutil + işletim sisteminin peak sayacı). Böylece C/C++ tarafındaki tahsisler (libsvm, ağaç yapıları) da ölçülür ve süre/enerji ölçümü etkilenmez.
 - **Adillik:** Tüm hesaplama tek iş parçacığına sabitlenir (model `n_jobs=1` + NumPy/BLAS/OpenMP `=1`), aynı bölmeler, aynı donanım.
-  
+
+## Ekip
+
+| Öğrenci No | Ad Soyad |
+|---|---|
+| 240601020 | Azat Muhammed Anşin |
+| 240601026 | Alperen Sezer |
+| 240601028 | Salih Gökdere |
+| 240601059 | Halil Nebi Kösebey |
+| 240601062 | Onur Berat Gürkan |

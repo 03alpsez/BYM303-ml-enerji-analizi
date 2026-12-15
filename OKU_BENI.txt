@@ -1,0 +1,5 @@
+Overleaf kullanımı:
+1. Overleaf > New Project > Upload Project > bu ZIP dosyasını seç.
+2. Menu > Compiler: XeLaTeX seç (Türkçe karakterler ve TeX Gyre Termes fontu için gerekli).
+3. Recompile. Sonuç 6 sayfa olmalı.
+Kaynaklar kaynaklar.tex dosyasında, metindeki ilk geçiş sırasına göredir.

@@ -1,7 +1,10 @@
-numpy
-pandas
-scikit-learn>=1.2
-codecarbon
-psutil
+# Final ölçümlerdeki sürümler (results/setup.json)
+numpy==2.4.2
+pandas==3.1.2
+scikit-learn==1.10.0
+codecarbon==3.3.3
+psutil==7.2.2
 threadpoolctl
+# Analiz ve grafikler (analyze.py)
 matplotlib
+scipy

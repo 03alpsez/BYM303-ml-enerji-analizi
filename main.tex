@@ -1,0 +1,258 @@
+% BYM303 Algoritma Analizi - AI Algoritmaları Projesi
+% Derleyici: XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
+\documentclass[conference]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage{polyglossia}
+\setmainlanguage{turkish}
+\setotherlanguage{english}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\tablename}{TABLO}
+\renewcommand{\figurename}{Şekil}
+\newcommand{\Ob}{\mathcal{O}}
+
+\begin{document}
+
+\title{Klasik Makine Öğrenmesi Algoritmalarının Zaman, Bellek ve Enerji Maliyetlerinin Deneysel Analizi: Adult Veri Seti Üzerinde Ölçeklenme Çalışması}
+
+\author{\IEEEauthorblockN{Azat Muhammed Anşin\IEEEauthorrefmark{1},
+Alperen Sezer\IEEEauthorrefmark{1},
+Salih Gökdere\IEEEauthorrefmark{1},
+Halil Nebi Kösebey\IEEEauthorrefmark{1} ve
+Onur Berat Gürkan\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Bilgisayar Mühendisliği Bölümü, İstanbul Sağlık ve Teknoloji Üniversitesi, İstanbul, Türkiye\\
+Öğrenci No: 240601020, 240601026, 240601028, 240601059, 240601062}}
+
+\maketitle
+
+\renewcommand{\abstractname}{Öz}
+\begin{abstract}
+Bu çalışmada Lojistik Regresyon (LR), k-En Yakın Komşu (KNN), Destek Vektör Makinesi (SVM), Karar Ağacı (DT) ve Rastgele Orman (RF) algoritmaları Adult veri seti üzerinde başarım, çalışma süresi, tepe bellek ve işlemci enerjisi açısından karşılaştırılmıştır. Eğitim ve çıkarım ayrı ölçülmüş, eğitim verisinin \%10--\%100'ü ile ölçeklenme incelenmiştir. Deneyler tek iş parçacığıyla ve beş tekrarla yürütülmüş; enerji CodeCarbon aracılığıyla RAPL sayaçlarından ölçülmüştür. Ölçülen ölçeklenme teorik karmaşıklıklarla uyumludur: SVM eğitimi yaklaşık $n^{2,3}$, KNN çıkarımı doğrusal ölçeklenmiştir. Tam veride LR en yüksek ROC-AUC değerini (0,905) 5,4~J eğitim enerjisiyle elde ederken, SVM yaklaşık 280 kat daha fazla enerjiyle F1'de LR'yi yalnızca 0,006 geçmiştir. Bulgular, tablo biçimli verilerde basit modellerin çok daha düşük maliyetle rekabetçi başarım sunabildiğini ve enerji ile belleğin ayrı ölçütler olarak raporlanması gerektiğini göstermektedir.
+\end{abstract}
+
+\renewcommand{\IEEEkeywordsname}{Anahtar Kelimeler}
+\begin{IEEEkeywords}
+Enerji verimliliği, yeşil yapay zekâ, makine öğrenmesi, algoritma karmaşıklığı, CodeCarbon, performans analizi.
+\end{IEEEkeywords}
+
+\begin{english}
+\renewcommand{\abstractname}{Abstract}
+\begin{abstract}
+This study compares Logistic Regression (LR), k-Nearest Neighbors (KNN), Support Vector Machine (SVM), Decision Tree (DT) and Random Forest (RF) on the Adult dataset in terms of predictive performance, runtime, peak memory and CPU energy. Training and inference were measured separately, and scaling was examined using 10--100\% of the training data. Experiments used a single thread and five repetitions; energy was measured from RAPL counters via CodeCarbon. Measured scaling agreed with theoretical complexity: SVM training scaled approximately as $n^{2.3}$ and KNN inference linearly. On the full data, LR achieved the highest ROC-AUC (0.905) with 5.4~J of training energy, whereas SVM used about 280 times more energy to exceed LR's F1 by only 0.006. Simple models can thus deliver competitive performance at a much lower cost on tabular data, and energy and memory should be reported as separate criteria.
+\end{abstract}
+\renewcommand{\IEEEkeywordsname}{Index Terms}
+\begin{IEEEkeywords}
+Energy efficiency, green AI, machine learning, algorithm complexity, CodeCarbon, performance analysis.
+\end{IEEEkeywords}
+\end{english}
+
+% =====================================================================
+\section{GİRİŞ}
+Büyük modellerin eğitiminin ciddi enerji tüketimine ve karbon salımına yol açtığı gösterilmiş~\cite{strubell2019}; bu durum, modellerin doğrulukla birlikte verimlilikle de değerlendirilmesini öneren ``Yeşil Yapay Zekâ'' yaklaşımını doğurmuştur~\cite{schwartz2020}. Yeşil bilişim literatürü, algoritmaların enerji verimliliğinin belirleyici olduğunu vurgulamaktadır~\cite{penev2024}. Güncel çalışmaların çoğu derin öğrenme ve model sıkıştırmaya odaklanırken~\cite{iyer2026}, tablo biçimli verilerde LR, KNN, SVM, DT ve RF gibi klasik algoritmalar yaygın biçimde kullanılmaya devam etmektedir. Bu algoritmaların asimptotik karmaşıklıkları iyi bilinse de gerçek donanımdaki süre, bellek ve enerji maliyetleri her zaman teorik beklentiyle örtüşmez; enerji davranışı veri dağılımına ve uygulama tercihlerine de bağlıdır~\cite{akpinar2026}.
+
+Bu çalışmada beş klasik algoritma Adult veri seti~\cite{becker1996} üzerinde başarım, süre, tepe bellek ve işlemci enerjisi açısından karşılaştırılmıştır. Eğitim ve çıkarım maliyetleri aynı düzenekte ayrı ayrı ölçülmüş, ölçülen ölçeklenme teorik karmaşıklıklarla karşılaştırılmış ve ölçüm altyapısı açık kaynak olarak paylaşılmıştır.
+
+% =====================================================================
+\section{İLGİLİ ÇALIŞMALAR}
+İlgili çalışmaların çoğu ya yalnızca çıkarım aşamasını ölçmekte ya da veri büyüklüğüne göre ölçeklenmeyi ele almamaktadır.
+
+\subsection{Yeşil Yapay Zekâ ve Algoritmaların Enerji Verimliliği}
+Schwartz ve arkadaşları verimliliğin doğrulukla birlikte birincil ölçüt olarak raporlanmasını önermiş~\cite{schwartz2020}, Strubell ve arkadaşları doğal dil işleme modellerinin eğitim enerjisini ve karbon ayak izini nicel olarak ortaya koymuştur~\cite{strubell2019}. Penev ve arkadaşları, aynı görevin farklı algoritmalarla çözülmesinin süre ve enerjide kayda değer farklar yarattığını göstermiştir~\cite{penev2024}.
+
+Akpınar ve arkadaşları, sıralama ve matris çarpımı algoritmalarının enerjisini CodeCarbon'un işlemci yükü modeli ve yaklaşık 10~s'lik toplu çalıştırma pencereleriyle tahmin etmiş; enerji davranışının asimptotik karmaşıklığın yanında veri dağılımı ve uygulama tercihlerine de bağlı olduğunu göstermiştir~\cite{akpinar2026}. Bu çalışma aynı pencere yaklaşımını izlemekte, ancak enerjiyi RAPL donanım sayaçlarından okumaktadır.
+
+\subsection{Klasik Makine Öğrenmesi Algoritmalarının Enerji Karşılaştırması}
+Yu ve arkadaşları, LR, KNN, SVM, RF, XGBoost ve sinir ağlarını iki klinik veri setinde Intel Power Gadget ile ölçmüş; RF ve XGBoost en yüksek AUROC'a ulaşırken LR ve XGBoost en kısa çıkarım süresini vermiştir~\cite{yu2022}. Ancak bu çalışma yalnızca çıkarıma odaklanmış, eğitim maliyeti, bellek ve ölçeklenmeyi incelememiştir.
+
+\subsection{Derin Öğrenme ve Kaynakları Kısıtlı Sistemler}
+Çetinkaya ve Sertbaş, CNN, RNN ve LSTM modellerini CPU ve GPU üzerinde karşılaştırmış ve işlem süresinin harcanan gücü doğrudan etkilediğini raporlamıştır~\cite{cetinkaya2022}. Iyer ve arkadaşları, CNN'ler ile BERT ve DistilBERT üzerinde budama ve nicemlemenin bellek, gecikme, enerji ve CO$_2$ etkisini CPU'da 276 deneyle incelemiş; dokuz mimarinin altısında sıkıştırma sonrası bellek kullanımının arttığını göstererek belleğin bağımsız bir kısıt olarak ele alınması gerektiğini vurgulamıştır~\cite{iyer2026}. Koç ve Çetintaş, Türkçe duygu analizinde üç BERT türevini başarım ve kaynak kullanımı açısından birlikte değerlendirmiş ve en yüksek başarımın daha yüksek bellek ve süre pahasına geldiğini göstermiştir~\cite{koc2025}.
+
+Zhang ve Li ise yapay zekânın gömülü sistemlere aktarılmasındaki enerji ve uyumluluk sorunlarını derlemiştir~\cite{zhang2023}.
+
+
+Bu çalışma, Yu ve arkadaşlarının~\cite{yu2022} kapsadığı algoritma ailesini eğitim maliyeti, bellek ve ölçeklenme boyutlarıyla genişletmektedir.
+
+% =====================================================================
+\section{TEORİK ARKA PLAN VE KARMAŞIKLIK ANALİZİ}
+Bu bölümde $n$ eğitim örneği sayısını, $m$ test örneği sayısını ve $d$ one-hot kodlama sonrası öznitelik sayısını ($d=104$) göstermektedir. Modele özgü semboller ilgili alt bölümde tanımlanmış, tüm karmaşıklıklar Tablo~\ref{tab:karmasiklik}'de özetlenmiştir.
+
+\subsection{Lojistik Regresyon (LR)}
+LR, özelliklerin doğrusal birleşimini sigmoid fonksiyonundan geçirerek bir örneğin pozitif sınıfa ait olma olasılığını modelleyen olasılıksal bir doğrusal sınıflandırıcıdır: $P(y=1 \mid \mathbf{x}) = \sigma(\mathbf{w}^\top \mathbf{x} + b)$~\cite{bishop2006}.
+Parametreler, L2 düzenlileştirilmiş çapraz entropi kaybı en aza indirilerek bulunur ($\tilde{y}_i \in \{-1,+1\}$):
+\begin{equation}
+J(\mathbf{w}, b) = \tfrac{1}{2}\lVert \mathbf{w} \rVert_2^2 + C \sum_{i=1}^{n} \log\!\left(1 + e^{-\tilde{y}_i(\mathbf{w}^\top \mathbf{x}_i + b)}\right).
+\end{equation}
+Bu amaç fonksiyonu dışbükeydir ancak kapalı formda çözülemez~\cite{bishop2006}. Çalışmada scikit-learn~\cite{pedregosa2011} varsayılanı L-BFGS çözücüsü ($C=1{,}0$, en fazla 1000 iterasyon) kullanılmıştır. L-BFGS, Hessian matrisini saklamak yerine son $\ell$ adımın gradyan farklarından yaklaşık ikinci dereceden bilgi oluşturan bir yarı-Newton yöntemidir~\cite{liu1989}. Eğitilmiş model yalnızca $d+1$ parametreden oluşur.
+
+\textit{Karmaşıklık:} $I$ iterasyon sayısı ve $\ell$ L-BFGS geçmişi (varsayılan 10) olsun. Her iterasyonda kayıp ve gradyan $\Ob(n d)$, arama yönü $\Ob(\ell d)$ maliyetle hesaplanır~\cite{liu1989}; eğitim süresi $\Ob(I n d)$'dir. Eğitimin ek belleği, örnek başına ara değerler ve $\ell$ vektör çifti için $\Ob(n + \ell d)$'dir; $\Ob(nd)$ boyutlu veri ölçümden önce zaten bellektedir. Tahmin, örnek başına tek iç çarpım ve sigmoid gerektirir: süre $\Ob(md)$, bellek $\Ob(m)$, model boyutu $\Ob(d)$. Üçü de $n$'den bağımsızdır.
+
+\subsection{k-En Yakın Komşu (KNN)}
+KNN, parametrik bir model öğrenmeyen örnek tabanlı (``tembel'') bir sınıflandırıcıdır~\cite{cover1967,hastie2009}: eğitimde yalnızca örnekler saklanır, asıl hesaplama tahmin anında yapılır. Bir $\mathbf{x}$ örneği için tüm eğitim örneklerine Öklid uzaklığı $\lVert \mathbf{x}-\mathbf{x}_i\rVert_2$ hesaplanır.
+Sınıf, en yakın $k=15$ komşunun eşit ağırlıklı çoğunluk oyuyla belirlenir. Uzaklık özellik ölçeğine duyarlı olduğundan sayısal özellikler standartlaştırılmıştır. 104 boyutta ağaç tabanlı indeks yapıları avantajını yitirdiğinden~\cite{weber1998} scikit-learn kaba kuvvet aramayı seçer~\cite{pedregosa2011}.
+
+\textit{Karmaşıklık:} Eğitim yalnızca verinin doğrulanması ve saklanmasından ibarettir: süre $\Ob(nd)$, pratikte ihmal edilebilir~\cite{cover1967,hastie2009}. scikit-learn eğitim matrisini kopyalamadan sakladığından ek bellek $\Ob(n)$'dir; ancak model verinin kendisi olduğundan model boyutu $\Ob(nd)$ ile büyür (ölçümde 1,5~MB'tan 14,6~MB'a). Tahminde her test örneği için $n$ uzaklık hesaplanır ve en yakın $k$ komşu kısmi sıralamayla seçilir~\cite{hastie2009}; toplam süre $\Ob(mnd)$'dir, yani maliyet eğitimden tahmine taşınır. scikit-learn uzaklıkları test ve eğitim kümelerini $b=256$ satırlık parçalara bölerek hesapladığından~\cite{pedregosa2011} tahmin ek belleği $\Ob(b^2 + mk)$ ile sınırlı kalır ve $n$'den neredeyse bağımsızdır (ölçümde 4,8~MB'tan 5,1~MB'a).
+
+\subsection{Destek Vektör Makinesi (SVM)}
+SVM, iki sınıfı birbirinden ayıran en büyük marjine sahip karar hiperdüzlemini bulmayı amaçlar~\cite{cortes1995}. Yumuşak marjinde gevşeklik değişkenleri ($\xi_i \ge 0$) ve hata ile marjin arasındaki dengeyi kuran $C>0$ parametresi kullanılır~\cite{cortes1995,hastie2009}. Doğrusal olmayan sınırlar, çekirdek hilesiyle yüksek boyutlu bir uzayda öğrenilir; bu çalışmadaki RBF çekirdeği
+\begin{equation}
+K(\mathbf{x}_i,\mathbf{x}_j) = \exp\!\left(-\gamma\lVert \mathbf{x}_i - \mathbf{x}_j\rVert_2^2\right)
+\end{equation}
+biçimindedir~\cite{chang2011}. İkil formdaki karar fonksiyonu $f(\mathbf{x}) = \mathrm{sign}(\sum_{i \in SV}\alpha_i y_i K(\mathbf{x}_i,\mathbf{x}) + b)$ yalnızca $\alpha_i>0$ olan \emph{destek vektörlerine} bağlıdır~\cite{cortes1995}.
+scikit-learn'ün SVC sınıfı LIBSVM kütüphanesini ve SMO türü ayrıştırma algoritmasını kullanır~\cite{chang2011,pedregosa2011}.
+
+\textit{Karmaşıklık:} $n_{sv}$ destek vektörü sayısı olsun. Eğitim, ikinci dereceden programlama (QP) probleminin çözümüne dayanır; ayrıştırma tabanlı çözücülerde süre veri dağılımına, $C$'ye ve destek vektörü oranına bağlı olarak genellikle $\Ob(n^2 d)$ ile $\Ob(n^3)$ arasında ölçeklenir~\cite{chang2011,bottou2007}. Çekirdek matrisi önbelleğe sığmadığında aynı çekirdek satırları yeniden hesaplandığından $n$ büyüdükçe davranış $\Ob(n^3)$'e yaklaşır~\cite{bottou2007}. Tahminde her test örneği için tüm destek vektörleriyle çekirdek hesaplanır: $\Ob(m\, n_{sv} d)$~\cite{bottou2007}. Sınıfların örtüştüğü verilerde $n_{sv} = \Theta(n)$ olduğundan tahmin süresi de $n$ ile doğrusal artar. Tam Gram matrisi $\Ob(n^2)$ bellek gerektirse de LIBSVM 200~MB ile sınırlı bir LRU çekirdek önbelleği kullandığından~\cite{chang2011} eğitim belleği veri kopyası ($\Ob(nd)$), ikil değişkenler ($\Ob(n)$) ve $\Ob(\min(n^2, \text{önbellek}))$ teriminin toplamıdır. Model tüm destek vektörlerini sakladığından model boyutu ve tahmin belleği $\Ob(n_{sv} d)$'dir.
+
+\subsection{Karar Ağacı (DT)}
+Karar ağaçları, öznitelik uzayını özyinelemeli ikili bölünmelerle homojen alt bölgelere ayırır; scikit-learn CART algoritmasını uygular~\cite{breiman1984,pedregosa2011}. Her iç düğümde tüm öznitelikler ve eşikler taranarak safsızlığı en fazla azaltan bölünme seçilir; ölçüt, $K$ sınıflı bir düğümde $c$ sınıfının oranı $p_c$ olmak üzere $G = 1 - \sum_{c} p_c^2$ Gini indeksidir~\cite{breiman1984}. Ağaç, derinlik sınırı olmadan (\texttt{max\_depth=None}) yapraklar saf olana dek büyütülmüştür ve bu durum aşırı öğrenme eğilimini artırır~\cite{hastie2009}.
+
+\textit{Karmaşıklık:} $h$ ağaç derinliği ve $N_{\text{düğüm}}$ düğüm sayısı olsun. $n$ örnekli bir düğümde $d$ öznitelik boyunca sıralama $\Ob(d\,n \log n)$ maliyetlidir; dengeli ağaçta $h = \Ob(\log n)$ olduğundan ortalama eğitim karmaşıklığı $\Theta(d\,n \log^2 n)$'dir~\cite{louppe2014}. Derinlik sınırı olmadığında en kötü durumda $h = \Ob(n)$ olur ve karmaşıklık $\Ob(d\,n^2 \log n)$'e yükselir~\cite{louppe2014}. Tahminde örnek başına yalnızca $h$ eşik karşılaştırması yapılır: $\Ob(mh)$, yani ortalama $\Ob(m \log n)$, en kötü $\Ob(mn)$~\cite{hastie2009}. scikit-learn float32 girdiyi kopyalamadan kullandığından eğitimdeki ek bellek, sıralama tamponları için $\Ob(n)$ ve düğümler için $\Ob(N_{\text{düğüm}})$'dür; budanmamış ağaçta $N_{\text{düğüm}} \le 2n-1$ olduğundan bu da $\Ob(n)$ mertebesindedir~\cite{pedregosa2011}. Model boyutu $\Ob(N_{\text{düğüm}})$'dür.
+
+\subsection{Rastgele Orman (RF)}
+RF, bootstrap toplama (bagging) ile rastgele öznitelik seçimini birleştiren bir karar ağacı topluluğudur~\cite{breiman2001}. $T=100$ ağacın her biri, eğitim kümesinden yerine koymalı örneklenen ve özgün örneklerin ortalama $1-(1-1/n)^n \approx \%63{,}2$'sini içeren bir bootstrap kümesi üzerinde büyütülür~\cite{breiman2001,louppe2014}. Her bölünmede tüm $d$ öznitelik yerine rastgele seçilen $q = \lfloor\sqrt{d}\rfloor = 10$ aday öznitelik taranır~\cite{breiman2001,pedregosa2011}. Bu kısıt ağaçlar arası korelasyonu düşürerek topluluk varyansını azaltır~\cite{breiman2001}. Tahminde ağaçların sınıf olasılıklarının ortalaması alınır~\cite{pedregosa2011}.
+
+\textit{Karmaşıklık:} Ağaç başına eğitim $\Theta(q\,n \log^2 n)$, $T$ ağaç için ortalama $\Theta(T q\, n \log^2 n)$, en kötü durumda $\Ob(T q\, n^2 \log n)$'dir~\cite{louppe2014}. RF eğitiminin DT'nin yaklaşık $Tq/d \approx 9{,}6$ katı sürmesi beklenir. Tahminde $q/d$ kazancı bulunmadığından süre $\Ob(m T \log n)$ (en kötü $\Ob(mTn)$) olup DT'nin yaklaşık $T$ katıdır. Budanmamış ağaçların düğüm sayısı $\Ob(n)$ olduğundan model boyutu ve eğitimdeki baskın ek bellek $\Ob(Tn)$'dir~\cite{louppe2014}. Tahminde ağaç olasılıkları $K$ sınıflı tek bir dizide toplandığından ek bellek $\Ob(mK)$'dır.
+
+\begin{table}[t]
+\centering
+\caption{MODELLERİN TEORİK ZAMAN VE BELLEK KARMAŞIKLIKLARI (EĞİTİM VE TAHMİN SÜRESİ, EK BELLEK, MODEL BOYUTU)}
+\label{tab:karmasiklik}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+Model & Eğitim & Tahmin & Eğt. bel. (ek) & Thm. / model bel. \\
+\midrule
+LR & $\Ob(Ind)$ & $\Ob(md)$ & $\Ob(n+\ell d)$ & $\Ob(m)$ / $\Ob(d)$ \\
+KNN & $\Ob(nd)$ & $\Ob(mnd)$ & $\Ob(n)$ & $\Ob(b^2{+}mk)$ / $\Ob(nd)$ \\
+SVM & $\Ob(n^2d)$--$\Ob(n^3)$ & $\Ob(m n_{sv} d)$ & $\Ob(nd{+}\min(n^2,\!C_{\text{ö}}))$ & $\Ob(n_{sv}d)$ \\
+DT & $\Theta(dn\log^2 n)$ & $\Ob(m\log n)$ & $\Ob(n+N_{\text{düğüm}})$ & $\Ob(N_{\text{düğüm}})$ \\
+RF & $\Theta(Tqn\log^2 n)$ & $\Ob(mT\log n)$ & $\Ob(Tn)$ & $\Ob(mK)$ / $\Ob(Tn)$ \\
+\bottomrule
+\end{tabular}}
+\par\vspace{1mm}{\scriptsize DT ve RF için ortalama durum verilmiştir. $I$: LR iterasyonu, $\ell$: L-BFGS geçmişi (10), $k$: komşu sayısı (15), $b$: parça boyu (256), $n_{sv}$: destek vektörü sayısı, $N_{\text{düğüm}}$: düğüm sayısı, $T$: ağaç sayısı (100), $q=\lfloor\sqrt{d}\rfloor$, $K$: sınıf sayısı, $C_{\text{ö}}$: çekirdek önbelleği (200~MB).\par}
+\end{table}
+
+% =====================================================================
+\section{METODOLOJİ VE DENEY ORTAMI}
+
+\subsection{Veri Seti ve Ön İşleme}
+1994 ABD nüfus sayımından türetilen Adult veri setinde~\cite{becker1996} görev, yıllık gelirin 50.000 doları aşıp aşmadığını tahmin etmektir (pozitif sınıf: $>$50K). Veri OpenML'den (kimlik 1590) alınmıştır~\cite{vanschoren2014}. 48.842 örnekten eksik değerli 3.620 satır çıkarılmış ve 45.222 örnek kalmıştır. Veride 6 sayısal ve 8 kategorik olmak üzere 14 özellik bulunur; sınıflar dengesizdir ($\le$50K: \%75,2; $>$50K: \%24,8). Veri, sınıf oranı korunarak bir kez \%80 eğitim (36.177 örnek) ve \%20 test (9.045 örnek) olarak bölünmüş, test kümesi tüm deneylerde sabit tutulmuştur. Sayısal özellikler StandardScaler ile ölçeklenmiş, kategorik özellikler one-hot kodlanmış ve 104 özellik elde edilmiştir~\cite{pedregosa2011}. Dönüştürücüler yalnızca eğitim kümesine uydurulduğundan test verisinden eğitime bilgi sızmaz. Ön işleme ölçümlere dahil değildir.
+
+\subsection{Modeller}
+Beş sınıflandırıcı scikit-learn 1.10.0 ile, hiperparametre araması yapılmadan şu ayarlarla çalıştırılmıştır~\cite{pedregosa2011}: LR (lbfgs, L2, $C=1{,}0$, \texttt{max\_iter}$=1000$), KNN ($k=15$, Öklid uzaklığı, kaba kuvvet arama), SVM (RBF, $C=1{,}0$, $\gamma=$\,``scale'', 200~MB çekirdek önbelleği), DT (Gini, derinlik sınırı yok) ve RF (100 ağaç, Gini, bölünme başına $\sqrt{d}$ özellik, bootstrap). Belirtilmeyen parametreler kütüphane varsayılanıdır.
+
+
+\subsection{Deney Protokolü}
+Her model eğitim kümesinin \%10, \%25, \%50 ve \%100'üyle (3.617--36.177 örnek) ve her oranda beş tekrarla çalıştırılmış, toplam 100 koşum yapılmıştır. $i$'nci tekrarın tohumu $s = 42 + i$'dir ($i = 0, \dots, 4$); aynı tohum her modelde aynı tabakalı alt kümeyi seçer. Tahmin her zaman 9.045 örneklik test kümesinin tamamında yapıldığından tahmin maliyetindeki değişim, eğitim boyutuyla büyüyen model yapısından kaynaklanır. Modeller ardışık çalıştırılmıştır (LR, KNN, SVM, DT, RF).
+
+Sonuçlar ortalama $\pm$ standart sapma ve $t$ dağılımına dayalı \%95 güven aralığıyla verilmiştir: $\bar{x} \pm t_{0{,}975;4}\, s/\sqrt{5}$, $t_{0{,}975;4} = 2{,}776$. Eşleştirilmiş Wilcoxon testi beş çiftle en küçük $p = 2/2^5 = 0{,}0625$ değerini verebildiğinden hipotez testi uygulanmamıştır.
+
+\subsection{Ölçüm Yöntemi}
+\textit{1) Süre ve enerji:} Süre \texttt{time.perf\_counter} ile ölçülmüştür. Her işlem önce ölçüme katılmayan bir pilot koşumla ısıtılır. Kısa işlemlerin enerjisini ölçebilmek için Akpınar ve ark.~\cite{akpinar2026} gibi toplu ölçüm penceresi kullanılmıştır: işlem $R$ kez arka arkaya çalıştırılır, toplam süre ve enerji $R$'ye bölünür:
+\begin{equation}
+R = \min\!\left(1000, \max\!\left(1, \left\lfloor \tfrac{10\,\mathrm{s}}{t_{\text{pilot}}} \right\rfloor\right)\right),\ \ t = \tfrac{t_{\text{pencere}}}{R},\ \ E = \tfrac{E_{\text{pencere}}}{R}.
+\end{equation}
+Enerji, CodeCarbon 3.3.3 \texttt{OfflineEmissionsTracker} ile ``machine'' modunda ölçülmüştür~\cite{codecarbon,codecarbondocs}. CodeCarbon, Windows 11'de CPU enerjisini Energy Meter Interface üzerinden RAPL paket sayaçlarından okur~\cite{codecarbondocs}; deney bilgisayarında bu yol kullanılmıştır. RAPL'ın Haswell ve sonrası Intel işlemcilerde harici ölçümlerle yüksek uyum gösterdiği bilinmektedir~\cite{khan2018}. Ana ölçüt CPU enerjisidir. Toplam enerjideki yaklaşık 30,7~W'lık sabit pay (10~W RAM tahmini, 21~W boştaki GPU) modelleri ayırt etmediğinden ikincildir. CodeCarbon değerleri harici ölçümlerden sapabildiğinden~\cite{fischer2026} sonuçlar göreli karşılaştırma için kullanılmıştır.
+
+\textit{2) Bellek:} Her eğitim ve tahmin işlemi temiz bir alt süreçte yeniden çalıştırılır. Veri ve model yüklendikten sonraki RSS taban alınır; işlem boyunca RSS psutil ile 2~ms aralıkla örneklenir~\cite{psutil} ve işletim sisteminin tepe sayacı okunur. Raporlanan değer tepe ile taban arasındaki farktır; böylece libsvm ve ağaç yapıları gibi C/C++ ayırmaları da ölçülür.
+
+\textit{3) Başarı ve model boyutu:} Accuracy, Precision, Recall, F1 ve ROC-AUC sabit test kümesinde hesaplanmıştır (SVM'de ROC-AUC için karar fonksiyonu). Model boyutu pickle ile serileştirilmiş boyuttur.
+
+\textit{4) Tek iş parçacığı:} Modellerin paralelleşme yetenekleri farklı olduğundan tüm hesaplamalar tek iş parçacığına sınırlanmıştır (NumPy/BLAS/OpenMP ortam değişkenleri ve threadpoolctl $=1$; KNN ve RF'de \texttt{n\_jobs}$\,=1$). Ölçümler sırasında bilgisayar şebekeye bağlı, güç modu ``Dengeli'' ve diğer uygulamalar kapalıydı.
+
+\subsection{Donanım ve Yazılım Ortamı}
+Tüm final ölçümler aynı dizüstü bilgisayarda alınmıştır: Intel Core i7-10750H @ 2,60~GHz (6 çekirdek / 12 iş parçacığı, turbo 5,00~GHz, 12~MB L3, TDP 45~W), 15,8~GB RAM, NVIDIA GeForce RTX 2060 GPU, Windows 11 64 bit (10.0.26300); Python 3.12.10, NumPy 2.4.2, pandas 3.1.2, scikit-learn 1.10.0, CodeCarbon 3.3.3 ve psutil 7.2.2. GPU bulunmasına rağmen scikit-learn modelleri yalnızca CPU üzerinde çalıştığından GPU kullanılmamıştır. Kaynak kodlar ve ham sonuçlar \url{https://github.com/03alpsez/BYM303-ml-enerji-analizi} adresinde paylaşılmıştır.
+
+
+% =====================================================================
+\section{DENEYSEL SONUÇLAR VE TARTIŞMA}
+Tablo~\ref{tab:res100}, \%100 eğitim verisindeki tüm metrikleri özetlemektedir. Tam veride alt örnekleme rastgeleliği kalktığından deterministik LR, KNN ve SVM'de F1 standart sapması sıfırdır; DT ($s=0{,}0027$) ve RF ($s=0{,}0039$) ise stokastik yapıları gereği varyans göstermektedir.
+
+\begin{table*}[t]
+\centering
+\caption{\%100 EĞİTİM VERİSİNDE ($n=36.177$, $m=9.045$) MODELLERİN KARŞILAŞTIRMASI (ORTALAMA $\pm$ STD, 5 TEKRAR; EN İYİ DEĞERLER KALIN)}
+\label{tab:res100}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Ölçüt & LR & KNN & SVM & DT & RF \\
+\midrule
+Eğitim süresi (s) & $0{,}176 \pm 0{,}0008$ & $\mathbf{0{,}0031 \pm 0{,}0000}$ & $51{,}48 \pm 0{,}103$ & $0{,}362 \pm 0{,}0048$ & $3{,}61 \pm 0{,}020$ \\
+Tahmin süresi (s) & $\mathbf{0{,}0005 \pm 0{,}0000}$ & $1{,}82 \pm 0{,}0030$ & $10{,}48 \pm 0{,}159$ & $0{,}0023 \pm 0{,}0001$ & $0{,}222 \pm 0{,}0011$ \\
+\midrule
+Eğitim CPU enerjisi (J) & $5{,}44 \pm 0{,}040$ & $\mathbf{0{,}094 \pm 0{,}0003}$ & $1524{,}6 \pm 7{,}34$ & $10{,}13 \pm 0{,}326$ & $106{,}6 \pm 1{,}00$ \\
+Tahmin CPU enerjisi (J) & $\mathbf{0{,}015 \pm 0{,}0002}$ & $61{,}84 \pm 0{,}286$ & $334{,}3 \pm 5{,}25$ & $0{,}059 \pm 0{,}0004$ & $5{,}61 \pm 0{,}024$ \\
+\midrule
+Eğitim tepe RAM (MB) & $\mathbf{1{,}38 \pm 0{,}028}$ & $1{,}91 \pm 0{,}037$ & $274{,}5 \pm 1{,}08$ & $4{,}65 \pm 0{,}017$ & $143{,}1 \pm 0{,}476$ \\
+Tahmin tepe RAM (MB) & $0{,}357 \pm 0{,}017$ & $5{,}06 \pm 0{,}025$ & $7{,}84 \pm 0{,}037$ & $\mathbf{0{,}107 \pm 0{,}0035}$ & $0{,}469 \pm 0{,}091$ \\
+Model boyutu (MB) & $\mathbf{0{,}0011}$ & $14{,}63$ & $10{,}14$ & $1{,}14$ & $136{,}1$ \\
+\midrule
+F1 & $0{,}6587 \pm 0{,}0000$ & $0{,}6397 \pm 0{,}0000$ & $\mathbf{0{,}6645 \pm 0{,}0000}$ & $0{,}6199 \pm 0{,}0027$ & $\mathbf{0{,}6645 \pm 0{,}0039}$ \\
+ROC-AUC & $\mathbf{0{,}9047}$ & $0{,}8831$ & $0{,}8972$ & $0{,}7495$ & $0{,}8993$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\subsection{Süre Ölçeklenmesi ve Teorik Karmaşıklığın Doğrulanması}
+Ölçeklenme eğrileri Şekil~\ref{fig:zaman}'de verilmiş; üsler ($M \propto n^{\hat{\alpha}}$) log-log regresyonuyla hesaplanmıştır. Tüm modellerde enerji üsleri süre üslerinden en fazla 0,04 farklıdır. KNN \%100 veride 3,1~ms ile en hızlı eğitimi sağlamış, ancak yükü çıkarıma devrettiği için ($\Ob(mnd)$) tahmin süresi $\hat{\alpha}=0{,}95$ ile doğrusal artarak 1,82~s'ye çıkmıştır. LR eğitimde $\hat{\alpha}=0{,}93$ ile ölçeklenirken, tahminde $n$'den bağımsız kalmıştır ($\hat{\alpha}=-0{,}01$, 0,5~ms).
+
+SVM teorik $\Ob(n^2 d)$--$\Ob(n^3)$ eğitim karmaşıklığını $\hat{\alpha}=2{,}30$ ile doğrulamış; veri $10\times$ arttığında eğitim süresi $192{,}7\times$ büyüyerek 51,48~s'ye ulaşmıştır. Destek vektörü sayısının $n$ ile doğrusal büyümesi sonucunda ($\hat{\alpha}_{\text{boyut}}=0{,}94$) tahmin süresi de $\hat{\alpha}=0{,}98$ ile doğrusal artmıştır. DT, $\Theta(dn\log^2 n)$ ile uyumlu biçimde $\hat{\alpha}=1{,}26$ ile ölçeklenmiştir. RF ise her bölünmede $d=104$ yerine $q=10$ öznitelik taradığından teorik $Tq/d \approx 9{,}6$ oranına yakın biçimde DT'nin $9{,}98$ katı sürede eğitilmiş; tahminde bu kazanç kalktığından DT'nin $98{,}4$ katı ($\approx T$) sürede çalışmış, ancak logaritmik derinlik sayesinde $10\times$ veri artışında yalnızca $1{,}58\times$ yavaşlamıştır ($\hat{\alpha}=0{,}20$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{grafikler/fig_scaling_combined.pdf}
+\caption{Veri boyutuna göre ölçeklenme eğrileri (log-log; bantlar ve hata çubukları 5 tekrar üzerinden \%95 GA): (a) eğitim süresi, (b) tahmin süresi, (c) eğitim CPU enerjisi, (d) tahmin CPU enerjisi, (e) eğitim tepe RAM, (f) tahmin tepe RAM, (g) model boyutu, (h) F1.}
+\label{fig:zaman}
+\end{figure*}
+
+\subsection{CPU Enerjisi, Tepe Bellek ve Model Boyutu}
+Tek iş parçacıklı yükte model bazında ortalama CPU gücü 25,8--33,9~W aralığında kalmış (tüm ölçümlerin ortalaması $\approx 30{,}4$~W) ve enerji üsleri süre üslerini yakından izlemiştir ($E \approx \bar{P}\,t$, $R^2=0{,}9992$). Tepe RAM ve model boyutu (Şekil~\ref{fig:zaman}e--g) ise modeller arasında belirgin yapısal farklar göstermektedir:
+\begin{itemize}
+\item \textbf{LR}, 1,1~KB model boyutu, 1,38~MB eğitim tepe RAM'i ve toplam 5,46~J CPU enerjisiyle en tutumlu modeldir.
+\item \textbf{KNN}, eğitimde 0,094~J harcamasına karşın tüm eğitim matrisini sakladığı için 14,63~MB model boyutuna ulaşmakta ve her 9.045 örneklik tahmin geçişinde 61,84~J tüketmektedir; yaklaşık 16.400 tahminden sonra KNN'in kümülatif enerjisi RF'nin toplam eğitim ve tahmin enerjisini aşmaktadır.
+\item \textbf{SVM}, 274,5~MB ile en yüksek eğitim tepe RAM'ini, 7,84~MB ile en yüksek tahmin tepe RAM'ini ve 1.858,9~J ile en yüksek toplam CPU enerjisini tüketmiştir.
+\item \textbf{RF}, toplam 112,2~J ile SVM'ye göre toplamda $16{,}6\times$, tahminde $59{,}6\times$ daha az enerji harcamış; ancak 100 budanmamış ağaç için en büyük model boyutunu (136,1~MB; DT'nin $119{,}4$ katı) ve 143,1~MB eğitim tepe RAM'ini gerektirmiştir.
+\end{itemize}
+
+
+\subsection{Başarım ve Enerji--F1--Bellek Ödünleşimi}
+Sınıf dengesizliği altında (\%24,8 pozitif sınıf) \%100 veride en yüksek F1 değerini SVM (0,6645) ve RF ($0{,}6645 \pm 0{,}0039$; \%95 GA: 0,6597--0,6693) paylaşmıştır. DT aşırı öğrenme nedeniyle 0,6199 F1 ve 0,7495 ROC-AUC'de kalırken, RF topluluğu tekil ağaca göre F1'i 0,045, ROC-AUC'yi 0,150 artırmıştır. Şekil~\ref{fig:odunlesim}'deki Pareto analizi, DT'nin her iki düzlemde LR tarafından, KNN'in ise tahmin düzleminde hem LR hem RF tarafından baskılandığını göstermektedir. LR ise en yüksek F1'in yalnızca 0,006 gerisinde ve en yüksek ROC-AUC (0,9047) ile SVM'den $340{,}7$, RF'den $20{,}6$ kat daha az toplam enerji harcayarak en verimli noktayı oluşturmaktadır.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.66\textwidth]{grafikler/fig4_tradeoff_energy_f1.pdf}
+\caption{\%100 eğitim verisinde ödünleşim analizi: (a) eğitim CPU enerjisi -- F1 -- eğitim tepe RAM (balon büyüklüğü), (b) tahmin CPU enerjisi -- F1 -- model boyutu (balon büyüklüğü). Kesikli çizgi Pareto sınırını göstermektedir.}
+\label{fig:odunlesim}
+\end{figure*}
+
+\subsection{Tartışma}
+\subsubsection{Literatürle karşılaştırma}
+LR'nin düşük maliyetle yüksek başarımı ve RF'nin en yüksek başarım grubunda yer alması, Yu ve arkadaşlarının~\cite{yu2022} yalnızca çıkarım için gösterdiği örüntüyle uyumludur; bu çalışma örüntünün eğitim ve bellek için de geçerli olduğunu göstermektedir. Akpınar ve arkadaşlarının~\cite{akpinar2026} bulgusuna benzer biçimde teorik karmaşıklık ölçeklenme eğilimini doğru öngörmüş, ancak mutlak maliyeti uygulama ayrıntıları belirlemiştir: KNN'in kaba kuvvet araması, libsvm'in çekirdek önbelleği ve RF'nin düğüm başına yalnızca $\sqrt{d}$ özellik taraması bunun örnekleridir.
+
+\subsubsection{SVM belleğinin doygunluğa ulaşması}
+SVM'nin eğitim belleği küçük verilerde hızla artarken (\%10'da 26,0~MB, \%25'te 140,7~MB) büyük verilerde yavaşlamıştır (233,4 ve 274,5~MB). Bunun başlıca nedeni, libsvm'in çekirdek önbelleğini 200~MB ile sınırlaması olarak değerlendirilmektedir: $\Ob(n^2)$'lik çekirdek matrisi tamamen tutulmamakta, bellek tasarrufu düşen çekirdek değerlerinin yeniden hesaplanmasıyla, yani ek süre ve enerjiyle ödenmektedir. Bu ayrışma, belleğin bağımsız bir kısıt olduğunu vurgulayan~\cite{iyer2026} ile uyumludur.
+
+\subsubsection{Veri büyüklüğü ve sorgu hacmi}
+Verinin \%10'undan \%100'üne geçildiğinde SVM'nin F1 değeri yalnızca 0,021 artarken eğitim enerjisi 181 kat yükselmiş; LR ise verinin \%10'uyla tam verideki F1'in 0,006 yakınına ulaşmıştır. Tablo biçimli verilerde daha fazla veri ve daha karmaşık modelin getirisi maliyetine göre hızla azalmakta, bu da aynı görevin çok farklı enerji maliyetleriyle çözülebildiğini gösteren Penev ve arkadaşlarının~\cite{penev2024} bulgusuyla örtüşmektedir. Öte yandan KNN'de maliyetin neredeyse tamamı çıkarımdan gelmekte, SVM'de tek bir test geçişi (334~J) bile diğer modellerin toplam enerjisini aşmaktadır; model seçimi beklenen sorgu hacmine göre yapılmalıdır.
+
+\subsubsection{Sınırlılıklar}
+Enerji, RAPL ile işlemci paketi düzeyinde ölçüldüğünden arka plan etkinliğini de içerir ve harici bir güç ölçerle doğrulanmamıştır. Ortalama güç 26--34~W aralığında kaldığından enerji farkları büyük ölçüde süre farklarını yansıtmakla birlikte, güç iş yüküne göre farklılaşmıştır (KNN tahmininde 33,9~W, RF tahmininde 25,8~W). Deneyler tek veri seti ve tek donanımda, yaklaşık bir saatlik oturumda sabit sırayla yürütüldüğünden SVM koşumlarının yol açtığı ısınma sonraki ölçümleri sınırlı ölçüde etkilemiş olabilir. Ayrıca çok çekirdekte paralelleşen RF'nin duvar saati süresi gerçek ortamlarda düşebilir; toplam enerji ise yaklaşık aynı kalır.
+
+% =====================================================================
+\section{SONUÇ VE GELECEK ÇALIŞMALAR}
+Beş klasik algoritmanın eğitim ve çıkarım aşamaları ayrı tutularak yapılan karşılaştırmada ölçeklenme eğilimleri teorik karmaşıklıklarla uyumlu bulunmuş, başarım farkları küçük kalırken kaynak tüketimi farkları büyüklük mertebesine ulaşmıştır. Enerji ve hız öncelikliyse LR, en yüksek ROC-AUC değerini en düşük maliyetle sunduğundan en verimli seçenektir. Başarım öncelikliyse RF, SVM ile aynı F1 değerini yaklaşık 14 kat daha az eğitim enerjisiyle elde etmektedir; ancak model boyutu yüksektir (136~MB). Çok sayıda sorgu yanıtlanacaksa KNN'in düşük eğitim maliyeti yanıltıcıdır; bellek kısıtlı ortamlarda ise LR (yaklaşık 1~KB) ve DT (1,1~MB) öne çıkmaktadır. Gelecekte RAPL ölçümlerinin harici güç ölçerle doğrulanması, tekrar sayısının artırılarak istatistiksel test uygulanması ve XGBoost ile sinir ağlarının eklenmesi planlanmaktadır.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\input{kaynaklar.tex}
+\end{thebibliography}
+
+\end{document}
