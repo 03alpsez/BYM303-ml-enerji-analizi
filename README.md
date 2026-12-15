@@ -53,4 +53,4 @@ python run_experiments.py --synthetic --quick       # internet yoksa sentetik ve
 - **Enerji:** CodeCarbon `OfflineEmissionsTracker` (Türkiye). Kısa işlemler ~10 s'lik toplu pencerede tekrarlanır, toplam süre ve enerji tekrar sayısına bölünür (Akpınar et al., 2026 ile aynı yaklaşım). **Ana metrik `cpu_energy_J`**; `energy_J` GPU/RAM tahminini de içerir.
 - **Bellek:** Her fit/predict için temiz bir alt süreçte peak bellek artışı (psutil + işletim sisteminin peak sayacı). Böylece C/C++ tarafındaki tahsisler (libsvm, ağaç yapıları) da ölçülür ve süre/enerji ölçümü etkilenmez.
 - **Adillik:** Tüm hesaplama tek iş parçacığına sabitlenir (model `n_jobs=1` + NumPy/BLAS/OpenMP `=1`), aynı bölmeler, aynı donanım.
-- **Sınırlama:** Windows'ta Intel RAPL'a erişim olmadığı için CodeCarbon enerjiyi CPU yüküne göre **tahmin eder**. Bu, raporun Limitations kısmında belirtilmeli.
+  
