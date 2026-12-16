@@ -80,7 +80,7 @@ Bu çalışma, Yu ve arkadaşlarının~\cite{yu2022} kapsadığı algoritma aile
 
 % =====================================================================
 \section{TEORİK ARKA PLAN VE KARMAŞIKLIK ANALİZİ}
-Bu bölümde $n$ eğitim örneği sayısını, $m$ test örneği sayısını ve $d$ one-hot kodlama sonrası öznitelik sayısını ($d=104$) göstermektedir. Modele özgü semboller ilgili alt bölümde tanımlanmış, tüm karmaşıklıklar Tablo~\ref{tab:karmasiklik}'de özetlenmiştir.
+Bu bölümde $n$ eğitim örneği sayısını, $m$ test örneği sayısını, $d$ ise one-hot kodlama sonrası öznitelik sayısını ($d=104$) göstermektedir. Modele özgü semboller ilgili alt bölümde tanımlanmış, tüm karmaşıklıklar Tablo~\ref{tab:karmasiklik}'de özetlenmiştir.
 
 \subsection{Lojistik Regresyon (LR)}
 LR, özelliklerin doğrusal birleşimini sigmoid fonksiyonundan geçirerek bir örneğin pozitif sınıfa ait olma olasılığını modelleyen olasılıksal bir doğrusal sınıflandırıcıdır: $P(y=1 \mid \mathbf{x}) = \sigma(\mathbf{w}^\top \mathbf{x} + b)$~\cite{bishop2006}.
@@ -155,7 +155,7 @@ Her model eğitim kümesinin \%10, \%25, \%50 ve \%100'üyle (3.617--36.177 örn
 Sonuçlar ortalama $\pm$ standart sapma ve $t$ dağılımına dayalı \%95 güven aralığıyla verilmiştir: $\bar{x} \pm t_{0{,}975;4}\, s/\sqrt{5}$, $t_{0{,}975;4} = 2{,}776$. Eşleştirilmiş Wilcoxon testi beş çiftle en küçük $p = 2/2^5 = 0{,}0625$ değerini verebildiğinden hipotez testi uygulanmamıştır.
 
 \subsection{Ölçüm Yöntemi}
-\textit{1) Süre ve enerji:} Süre \texttt{time.perf\_counter} ile ölçülmüştür. Her işlem önce ölçüme katılmayan bir pilot koşumla ısıtılır. Kısa işlemlerin enerjisini ölçebilmek için Akpınar ve ark.~\cite{akpinar2026} gibi toplu ölçüm penceresi kullanılmıştır: işlem $R$ kez arka arkaya çalıştırılır, toplam süre ve enerji $R$'ye bölünür:
+\textit{1) Süre ve enerji:} Süre \texttt{time.perf\_counter} ile ölçülmüştür. Her işlem önce ölçüme katılmayan bir pilot koşumla ısıtılır. Kısa işlemlerin enerjisini ölçebilmek için Akpınar ve arkadaşlarının~\cite{akpinar2026} yaptığı gibi toplu ölçüm penceresi kullanılmıştır: işlem $R$ kez arka arkaya çalıştırılır, toplam süre ve enerji $R$'ye bölünür:
 \begin{equation}
 R = \min\!\left(1000, \max\!\left(1, \left\lfloor \tfrac{10\,\mathrm{s}}{t_{\text{pilot}}} \right\rfloor\right)\right),\ \ t = \tfrac{t_{\text{pencere}}}{R},\ \ E = \tfrac{E_{\text{pencere}}}{R}.
 \end{equation}
@@ -204,7 +204,7 @@ ROC-AUC & $\mathbf{0{,}9047 \pm 0{,}0000}$ & $0{,}8831 \pm 0{,}0000$ & $0{,}8972
 \subsection{Süre Ölçeklenmesi ve Teorik Karmaşıklığın Doğrulanması}
 Ölçeklenme eğrileri Şekil~\ref{fig:zaman}'de verilmiş; üsler ($M \propto n^{\hat{\alpha}}$) log-log regresyonuyla hesaplanmıştır. Tüm modellerde enerji üsleri süre üslerinden en fazla 0,04 farklıdır. KNN \%100 veride 3,1~ms ile en hızlı eğitimi sağlamış, ancak yükü çıkarıma devrettiği için ($\Ob(mnd)$) tahmin süresi $\hat{\alpha}=0{,}95$ ile doğrusal artarak 1,82~s'ye çıkmıştır. LR eğitimde $\hat{\alpha}=0{,}93$ ile ölçeklenirken, tahminde $n$'den bağımsız kalmıştır ($\hat{\alpha}=-0{,}01$, 0,5~ms).
 
-SVM teorik $\Ob(n^2 d)$--$\Ob(n^3)$ eğitim karmaşıklığını $\hat{\alpha}=2{,}30$ ile doğrulamış; veri $10\times$ arttığında eğitim süresi $192{,}7\times$ büyüyerek 51,48~s'ye ulaşmıştır. Destek vektörü sayısının $n$ ile doğrusal büyümesi sonucunda ($\hat{\alpha}_{\text{boyut}}=0{,}94$) tahmin süresi de $\hat{\alpha}=0{,}98$ ile doğrusal artmıştır. DT, $\Theta(dn\log^2 n)$ ile uyumlu biçimde $\hat{\alpha}=1{,}26$ ile ölçeklenmiştir. RF ise her bölünmede $d=104$ yerine $q=10$ öznitelik taradığından teorik $Tq/d \approx 9{,}6$ oranına yakın biçimde DT'nin $9{,}98$ katı sürede eğitilmiş; tahminde bu kazanç kalktığından DT'nin $98{,}4$ katı ($\approx T$) sürede çalışmış, ancak logaritmik derinlik sayesinde $10\times$ veri artışında yalnızca $1{,}58\times$ yavaşlamıştır ($\hat{\alpha}=0{,}20$).
+SVM teorik $\Ob(n^2 d)$--$\Ob(n^3)$ eğitim karmaşıklığını $\hat{\alpha}=2{,}30$ ile doğrulamış; veri $10\times$ arttığında eğitim süresi $192{,}8\times$ büyüyerek 51,48~s'ye ulaşmıştır. Destek vektörü sayısının $n$ ile doğrusal büyümesi sonucunda ($\hat{\alpha}_{\text{boyut}}=0{,}94$) tahmin süresi de $\hat{\alpha}=0{,}98$ ile doğrusal artmıştır. DT, $\Theta(dn\log^2 n)$ ile uyumlu biçimde $\hat{\alpha}=1{,}26$ ile ölçeklenmiştir. RF ise her bölünmede $d=104$ yerine $q=10$ öznitelik taradığından teorik $Tq/d \approx 9{,}6$ oranına yakın biçimde DT'nin $9{,}98$ katı sürede eğitilmiş; tahminde bu kazanç kalktığından DT'nin $98{,}4$ katı ($\approx T$) sürede çalışmış, ancak logaritmik derinlik sayesinde $10\times$ veri artışında yalnızca $1{,}58\times$ yavaşlamıştır ($\hat{\alpha}=0{,}20$).
 
 \begin{figure*}[t]
 \centering
@@ -214,7 +214,7 @@ SVM teorik $\Ob(n^2 d)$--$\Ob(n^3)$ eğitim karmaşıklığını $\hat{\alpha}=2
 \end{figure*}
 
 \subsection{CPU Enerjisi, Tepe Bellek ve Model Boyutu}
-Tek iş parçacıklı yükte model bazında ortalama CPU gücü 25,8--33,9~W aralığında kalmış (tüm ölçümlerin ortalaması $\approx 30{,}4$~W) ve enerji üsleri süre üslerini yakından izlemiştir ($E \approx \bar{P}\,t$, $R^2=0{,}9992$). Tepe RAM ve model boyutu (Şekil~\ref{fig:zaman}e--g) ise modeller arasında belirgin yapısal farklar göstermektedir:
+Tek iş parçacıklı yükte model ve aşama bazında ortalama CPU gücü 25,8--33,9~W aralığında kalmış (tüm ölçümlerin ortalaması $\approx 30{,}4$~W) ve enerji üsleri süre üslerini yakından izlemiştir ($E \approx \bar{P}\,t$, $R^2=0{,}9992$). Tepe RAM ve model boyutu (Şekil~\ref{fig:zaman}e--g) ise modeller arasında belirgin yapısal farklar göstermektedir:
 \begin{itemize}
 \item \textbf{LR}, 1,1~KB model boyutu, 1,38~MB eğitim tepe RAM'i ve toplam 5,46~J CPU enerjisiyle en tutumlu modeldir.
 \item \textbf{KNN}, eğitimde 0,094~J harcamasına karşın tüm eğitim matrisini sakladığı için 14,63~MB model boyutuna ulaşmakta ve her 9.045 örneklik tahmin geçişinde 61,84~J tüketmektedir; yaklaşık 17.100 tahminden sonra KNN'in kümülatif enerjisi, aynı sayıda tahmin yapan RF'ninkini aşmaktadır.
@@ -228,7 +228,7 @@ Sınıf dengesizliği altında (\%24,8 pozitif sınıf) \%100 veride en yüksek 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.66\textwidth]{grafikler/fig4_tradeoff_energy_f1.pdf}
+\includegraphics[width=0.74\textwidth]{grafikler/fig4_tradeoff_energy_f1.pdf}
 \caption{\%100 eğitim verisinde ödünleşim analizi: (a) eğitim CPU enerjisi -- F1 -- eğitim tepe RAM (balon büyüklüğü), (b) tahmin CPU enerjisi -- F1 -- model boyutu (balon büyüklüğü). Kesikli çizgi Pareto sınırını göstermektedir.}
 \label{fig:odunlesim}
 \end{figure*}
@@ -244,7 +244,7 @@ SVM'nin eğitim belleği küçük verilerde hızla artarken (\%10'da 26,0~MB, \%
 Verinin \%10'undan \%100'üne geçildiğinde SVM'nin F1 değeri yalnızca 0,021 artarken eğitim enerjisi 181 kat yükselmiş; LR ise verinin \%10'uyla tam verideki F1'in 0,006 yakınına ulaşmıştır. Tablo biçimli verilerde daha fazla veri ve daha karmaşık modelin getirisi maliyetine göre hızla azalmakta, bu da aynı görevin çok farklı enerji maliyetleriyle çözülebildiğini gösteren Penev ve arkadaşlarının~\cite{penev2024} bulgusuyla örtüşmektedir. Öte yandan KNN'de maliyetin neredeyse tamamı çıkarımdan gelmekte, SVM'de tek bir test geçişi (334~J) bile diğer modellerin toplam enerjisini aşmaktadır; model seçimi beklenen sorgu hacmine göre yapılmalıdır.
 
 \subsubsection{Sınırlılıklar}
-Enerji, RAPL ile işlemci paketi düzeyinde ölçüldüğünden arka plan etkinliğini de içerir ve harici bir güç ölçerle doğrulanmamıştır. Ortalama güç 26--34~W aralığında kaldığından enerji farkları büyük ölçüde süre farklarını yansıtmakla birlikte, güç iş yüküne göre farklılaşmıştır (KNN tahmininde 33,9~W, RF tahmininde 25,8~W). Deneyler tek veri seti ve tek donanımda, yaklaşık bir saatlik oturumda sabit sırayla yürütüldüğünden SVM koşumlarının yol açtığı ısınma sonraki ölçümleri sınırlı ölçüde etkilemiş olabilir. Ayrıca çok çekirdekte paralelleşen RF'nin duvar saati süresi gerçek ortamlarda düşebilir; toplam enerjinin nasıl değişeceği ise bu çalışmada ölçülmemiştir.
+Enerji, RAPL ile işlemci paketi düzeyinde ölçüldüğünden arka plan etkinliğini de içerir ve harici bir güç ölçerle doğrulanmamıştır. Model ve aşama bazında ortalama güç 26--34~W aralığında kaldığından enerji farkları büyük ölçüde süre farklarını yansıtmakla birlikte, güç iş yüküne göre farklılaşmıştır (KNN tahmininde 33,9~W, RF tahmininde 25,8~W). Deneyler tek veri seti ve tek donanımda, yaklaşık bir saatlik oturumda sabit sırayla yürütüldüğünden SVM koşumlarının yol açtığı ısınma sonraki ölçümleri sınırlı ölçüde etkilemiş olabilir. Ayrıca çok çekirdekte paralelleşen RF'nin duvar saati süresi gerçek ortamlarda düşebilir; toplam enerjinin nasıl değişeceği ise bu çalışmada ölçülmemiştir.
 
 % =====================================================================
 \section{SONUÇ VE GELECEK ÇALIŞMALAR}

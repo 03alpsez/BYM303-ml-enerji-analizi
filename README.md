@@ -14,7 +14,7 @@ BYM303 Algoritma Analizi, İstanbul Sağlık ve Teknoloji Üniversitesi, 2026–
 - [x] Deney betiği ve model ayarları (`run_experiments.py`)
 - [x] 5 modelin tam koşum sonuçları: 4 veri oranı × 5 tekrar (`results/`)
 - [x] Sonuçların analizi, tablolar ve grafikler (`analyze.py`, `analysis_output/`)
-- [x] Rapor (IEEE konferans formatı, LaTeX kaynağı `rapor/`)
+- [x] Rapor (IEEE konferans formatı): `rapor/BYM303_Rapor.pdf`
 
 ## Kurulum
 
@@ -36,7 +36,7 @@ pip install -r requirements.txt
 | `results/setup.json` | Veri seti bilgisi + donanım/kütüphane sürümleri |
 | `analyze.py` | İstatistikler (ortalama ± std, %95 GA), ölçeklenme üsleri, tablolar ve grafikler |
 | `analysis_output/` | `analyze.py` çıktıları: `tables/` ve `figures/` |
-| `rapor/` | Raporun LaTeX kaynağı (XeLaTeX ile derlenir) |
+| `rapor/` | Rapor: `BYM303_Rapor.pdf` ve LaTeX kaynağı (XeLaTeX ile derlenir) |
 
 ## Kullanım
 

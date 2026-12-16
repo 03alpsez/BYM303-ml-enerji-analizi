@@ -738,7 +738,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
     max_frac = float(summary_df["fraction"].max())
     sub = summary_df[summary_df["fraction"] == max_frac].copy().reset_index(drop=True)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 5.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.8))
 
     # --- Panel (a): Eğitim CPU Enerjisi vs F1 (Balon: fit_peak_mb) ---
     e_fit = sub["fit_cpu_energy_J_mean"].to_numpy(dtype=float)
@@ -784,7 +784,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
             textcoords="offset points",
             ha=ha,
             va="center",
-            fontsize=8.0,
+            fontsize=9.5,
             fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=st["color"], alpha=0.90),
             zorder=7,
@@ -802,7 +802,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
     ax1.set_title("(a) Eğitim CPU Enerjisi – F1 – Eğitim Tepe RAM")
     ax1.set_xlabel("Eğitim CPU Enerjisi (J) [log eksen]")
     ax1.set_ylabel("Test F1-Skoru (%100 Eğitim Verisi)")
-    ax1.legend(loc="lower right", frameon=True, fontsize=8.0)
+    ax1.legend(loc="lower right", frameon=True, fontsize=9.0)
 
     # --- Panel (b): Tahmin CPU Enerjisi vs F1 (Balon: model_size_mb) ---
     e_pred = sub["pred_cpu_energy_J_mean"].to_numpy(dtype=float)
@@ -815,7 +815,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
     sizes_pred = 95.0 + 520.0 * np.sqrt(msize / np.max(msize))
 
     offsets_b = {
-        "LR":  (10, -16, "left"),
+        "LR":  (8, -40, "left"),
         "DT":  (12, 8, "left"),
         "RF":  (0, 22, "center"),
         "KNN": (-12, -18, "right"),
@@ -849,7 +849,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
             textcoords="offset points",
             ha=ha,
             va="center",
-            fontsize=8.0,
+            fontsize=9.5,
             fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=st["color"], alpha=0.90),
             zorder=7,
@@ -867,7 +867,7 @@ def plot_tradeoff_energy_f1(summary_df: pd.DataFrame, figures_dir: Path) -> None
     ax2.set_title("(b) Tahmin CPU Enerjisi – F1 – Model Boyutu ($n_{\\mathrm{test}}=9.045$)")
     ax2.set_xlabel("Tahmin CPU Enerjisi (J) [log eksen]")
     ax2.set_ylabel("Test F1-Skoru (%100 Eğitim Verisi)")
-    ax2.legend(loc="lower left", frameon=True, fontsize=8.0)
+    ax2.legend(loc="lower left", frameon=True, fontsize=9.0)
 
     fig.tight_layout()
     _save_fig(fig, figures_dir, "fig4_tradeoff_energy_f1")
